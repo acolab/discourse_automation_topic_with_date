@@ -30,6 +30,9 @@ fr:
               label: Occurrence
             weekday:
               label: Jour de la semaine
+            timezone:
+              label: Fuseau horaire
+              description: "Nom IANA, ex. Europe/Paris. L'occurrence et l'heure sont calculées dans ce fuseau horaire."
           ordinals:
             first: Premier
             second: Deuxième

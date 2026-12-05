@@ -12,3 +12,4 @@ en:
       recurring_nth_weekday:
         title: Monthly on a specific weekday
         description: When the chosen occurrence of the weekday (eg. the 3rd Tuesday) in the month is reached the automation will be triggered
+        invalid_timezone: "'%{timezone}' is not a valid time zone. Use an IANA name, eg. Europe/Paris."

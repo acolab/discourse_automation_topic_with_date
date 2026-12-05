@@ -21,6 +21,8 @@ It creates a topic with a computed `{{date}}` placeholder and optional wiki supp
 - `recurring` -- for periodic topic creation (every N minutes/hours/days/weeks/months/years)
 - `point_in_time` -- for one-off scheduled creation
 - `recurring_nth_weekday` -- for monthly creation on a specific occurrence of a weekday (eg. "the 3rd Tuesday of every month"), which `recurring`'s monthly frequency cannot express since it only repeats on the same day-of-month as the start date
+  - Fields: start date (its time of day is used as the trigger time), occurrence (first to fourth, or last), day of week, and time zone (IANA name, eg. `Europe/Paris`)
+  - The occurrence and the time of day are computed in the time zone, so the topic keeps the same local time across daylight saving changes
 
 ## Installation
 
@@ -41,6 +43,15 @@ For development, symlink into `plugins/`:
 
 ```
 ln -s /path/to/discourse_automation_topic_with_date /path/to/discourse/plugins/
+```
+
+## Tests
+
+The scheduling logic of `recurring_nth_weekday` has standalone specs that don't need a Discourse install:
+
+```
+nix develop -c bundle install
+nix develop -c bundle exec rspec
 ```
 
 ## License

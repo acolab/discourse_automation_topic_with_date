@@ -30,6 +30,9 @@ en:
               label: Occurrence
             weekday:
               label: Day of week
+            timezone:
+              label: Time zone
+              description: "IANA name, eg. Europe/Paris. The occurrence and the time of day are computed in this time zone."
           ordinals:
             first: First
             second: Second

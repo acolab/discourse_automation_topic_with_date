@@ -13,3 +13,4 @@ fr:
       recurring_nth_weekday:
         title: Mensuel, un jour de la semaine précis
         description: Quand l'occurrence choisie du jour de la semaine (ex. le 3ème mardi) du mois est atteinte, l'automatisation est déclenchée
+        invalid_timezone: "« %{timezone} » n'est pas un fuseau horaire valide. Utilisez un nom IANA, ex. Europe/Paris."
