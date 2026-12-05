@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# name: discourse-automation-topic-with-date
+# name: discourse_automation_topic_with_date
 # about: Adds a "Topic with Date" scriptable to discourse-automation. Creates a topic with a computed {{date}} placeholder and optional wiki support.
 # version: 0.1
 # authors: ACoLab

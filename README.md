@@ -1,4 +1,4 @@
-# discourse-automation-topic-with-date
+# discourse_automation_topic_with_date
 
 A [discourse-automation](https://github.com/discourse/discourse/tree/main/plugins/automation) addon that adds a "Topic with Date" scriptable.
 
