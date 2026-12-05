@@ -14,36 +14,27 @@ fr:
               label: Étiquettes
             wiki:
               label: Transformer le premier message en wiki
-            date_offset:
-              label: Décalage de date (jours)
-              description: Nombre de jours à ajouter à aujourd'hui pour le placeholder date
+            days_in_advance:
+              label: Jours d'avance
+              description: "Le sujet est publié ce nombre de jours avant l'événement (par défaut : 0). Le placeholder date affiche la date de l'événement."
             date_format:
               label: Format de date
               description: "Format strftime (par défaut : %d/%m/%Y)"
       triggerables:
-        recurring_nth_weekday:
+        recurring_event:
           fields:
             start_date:
               label: Date de début
-              description: "L'automatisation ne se déclenche pas avant cette date. Son heure est utilisée comme heure de déclenchement."
-            ordinal:
-              label: Occurrence
-            weekday:
-              label: Jour de la semaine
+              description: Le premier événement. Son jour de la semaine, son occurrence dans le mois (ex. 3ème) et son heure sont ceux de chaque événement.
+            repeats:
+              label: Répétition
+            weeks_interval:
+              label: Nombre de semaines
+              description: "Seulement pour « Toutes les N semaines » (par défaut : 1)"
             timezone:
               label: Fuseau horaire
-              description: "Nom IANA, ex. Europe/Paris. L'occurrence et l'heure sont calculées dans ce fuseau horaire."
-          ordinals:
-            first: Premier
-            second: Deuxième
-            third: Troisième
-            fourth: Quatrième
-            last: Dernier
-          weekdays:
-            monday: Lundi
-            tuesday: Mardi
-            wednesday: Mercredi
-            thursday: Jeudi
-            friday: Vendredi
-            saturday: Samedi
-            sunday: Dimanche
+              description: "Nom IANA, ex. Europe/Paris. Le jour de la semaine et l'heure sont pris dans ce fuseau horaire."
+          repeats:
+            weekly: Toutes les N semaines
+            monthly_same_occurrence: Chaque mois, même occurrence que la date de début (ex. 3ème jeudi)
+            monthly_last: Chaque mois, dernière occurrence du jour de la semaine

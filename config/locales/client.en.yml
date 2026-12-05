@@ -14,36 +14,27 @@ en:
               label: Topic tags
             wiki:
               label: Make first post a wiki
-            date_offset:
-              label: Date offset (days)
-              description: Number of days to add to today for the date placeholder
+            days_in_advance:
+              label: Days in advance
+              description: "The topic is posted this many days before the event (default: 0). The date placeholder shows the event date."
             date_format:
               label: Date format
               description: "strftime format string (default: %d/%m/%Y)"
       triggerables:
-        recurring_nth_weekday:
+        recurring_event:
           fields:
             start_date:
               label: Start date
-              description: The automation won't trigger before this date. Its time of day is used as the trigger time.
-            ordinal:
-              label: Occurrence
-            weekday:
-              label: Day of week
+              description: The first event. Its weekday, its occurrence in the month (eg. 3rd) and its time of day are those of every event.
+            repeats:
+              label: Repeats
+            weeks_interval:
+              label: Number of weeks
+              description: "Only for \"Every N weeks\" (default: 1)"
             timezone:
               label: Time zone
-              description: "IANA name, eg. Europe/Paris. The occurrence and the time of day are computed in this time zone."
-          ordinals:
-            first: First
-            second: Second
-            third: Third
-            fourth: Fourth
-            last: Last
-          weekdays:
-            monday: Monday
-            tuesday: Tuesday
-            wednesday: Wednesday
-            thursday: Thursday
-            friday: Friday
-            saturday: Saturday
-            sunday: Sunday
+              description: "IANA name, eg. Europe/Paris. The weekday and the time of day are taken in this time zone."
+          repeats:
+            weekly: Every N weeks
+            monthly_same_occurrence: Monthly, same occurrence as the start date (eg. 3rd Thursday)
+            monthly_last: Monthly, last occurrence of the weekday

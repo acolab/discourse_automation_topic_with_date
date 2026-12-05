@@ -8,6 +8,9 @@
 # required_version: 2.7.0
 
 after_initialize do
+  require_relative "lib/discourse_automation_topic_with_date/event_date"
+  require_relative "lib/discourse_automation_topic_with_date/recurring_event"
+
   DiscourseAutomation::Scriptable.add("topic_with_date") do
     version 1
 
@@ -16,17 +19,30 @@ after_initialize do
     field :category, component: :category, required: true
     field :tags, component: :tags
     field :wiki, component: :boolean
-    field :date_offset, component: :text
+    field :days_in_advance,
+          component: :text,
+          validator: ->(days_in_advance) do
+            if !DiscourseAutomationTopicWithDate::EventDate.valid_days_in_advance?(days_in_advance)
+              I18n.t("discourse_automation.scriptables.topic_with_date.invalid_days_in_advance")
+            end
+          end
     field :date_format, component: :text
 
     placeholder :date
 
-    triggerables %i[recurring point_in_time recurring_nth_weekday]
+    triggerables %i[recurring_event]
 
     script do |context, fields, automation|
-      date_offset = fields.dig("date_offset", "value") || "0"
       date_format = fields.dig("date_format", "value").presence || "%d/%m/%Y"
-      computed_date = (Date.today + date_offset.to_i).strftime(date_format)
+
+      # "timezone" is a field of the recurring_event trigger. "execute_at"
+      # is absent when the automation is triggered manually.
+      computed_date =
+        DiscourseAutomationTopicWithDate::EventDate.compute(
+          posting_time: context["execute_at"] || Time.zone.now,
+          timezone: fields.dig("timezone", "value"),
+          days_in_advance: fields.dig("days_in_advance", "value").to_i,
+        ).strftime(date_format)
 
       placeholders = (context["placeholders"] || {}).merge({ date: computed_date })
 
@@ -64,55 +80,72 @@ after_initialize do
     end
   end
 
-  require_relative "lib/discourse_automation_topic_with_date/recurring_nth_weekday"
-
-  DiscourseAutomation::Triggerable.add(:recurring_nth_weekday) do
+  DiscourseAutomation::Triggerable.add(:recurring_event) do
     field :start_date, component: :date_time, required: true
-    field :ordinal,
+    field :repeats,
           component: :choices,
           required: true,
           extra: {
             content:
-              %w[first second third fourth last].map do |id|
-                {
-                  id: id,
-                  name: "discourse_automation.triggerables.recurring_nth_weekday.ordinals.#{id}",
-                }
+              DiscourseAutomationTopicWithDate::RecurringEvent::REPEATS.map do |id|
+                { id: id, name: "discourse_automation.triggerables.recurring_event.repeats.#{id}" }
               end,
           }
-    field :weekday,
-          component: :choices,
-          required: true,
-          extra: {
-            content:
-              %w[monday tuesday wednesday thursday friday saturday sunday].map do |id|
-                {
-                  id: id,
-                  name: "discourse_automation.triggerables.recurring_nth_weekday.weekdays.#{id}",
-                }
-              end,
-          }
+    field :weeks_interval,
+          component: :text,
+          validator: ->(weeks_interval) do
+            if !DiscourseAutomationTopicWithDate::RecurringEvent.valid_weeks_interval?(weeks_interval)
+              I18n.t("discourse_automation.triggerables.recurring_event.invalid_weeks_interval")
+            end
+          end
     field :timezone,
           component: :text,
           required: true,
           validator: ->(timezone) do
-            if !DiscourseAutomationTopicWithDate::RecurringNthWeekday.valid_timezone?(timezone)
+            if !DiscourseAutomationTopicWithDate::RecurringEvent.valid_timezone?(timezone)
               I18n.t(
-                "discourse_automation.triggerables.recurring_nth_weekday.invalid_timezone",
+                "discourse_automation.triggerables.recurring_event.invalid_timezone",
                 timezone: timezone,
               )
             end
           end
 
+    # Runs on the automation when it is saved, after its fields are. Does
+    # nothing while the trigger's fields are still empty (eg. right after a
+    # trigger change, which deletes all fields).
+    validate do
+      trigger_fields =
+        DiscourseAutomation::Field.where(automation_id: id, target: "trigger").pluck(:name, :metadata).to_h
+      start_date = trigger_fields.dig("start_date", "value")
+      repeats = trigger_fields.dig("repeats", "value")
+      timezone = trigger_fields.dig("timezone", "value")
+
+      if start_date.present? && repeats.present? &&
+           DiscourseAutomationTopicWithDate::RecurringEvent.valid_timezone?(timezone)
+        start_date_error =
+          DiscourseAutomationTopicWithDate::RecurringEvent.start_date_error(
+            start_date: Time.parse(start_date),
+            repeats: repeats,
+            timezone: timezone,
+          )
+        if start_date_error
+          errors.add(
+            :base,
+            I18n.t("discourse_automation.triggerables.recurring_event.#{start_date_error}"),
+          )
+        end
+      end
+    end
+
     on_update do |automation, fields, previous_fields|
-      DiscourseAutomationTopicWithDate::RecurringNthWeekday.setup_pending_automation(
+      DiscourseAutomationTopicWithDate::RecurringEvent.setup_pending_automation(
         automation,
         fields,
         previous_fields,
       )
     end
     on_call do |automation, fields, previous_fields|
-      DiscourseAutomationTopicWithDate::RecurringNthWeekday.setup_pending_automation(
+      DiscourseAutomationTopicWithDate::RecurringEvent.setup_pending_automation(
         automation,
         fields,
         previous_fields,

@@ -6,11 +6,15 @@ fr:
         description: Créer un sujet avec un placeholder de date calculé et support optionnel du mode wiki
         doc: >
           Crée un nouveau sujet en tant qu'utilisateur système. Le placeholder
-          {{date}} dans le titre et le corps est remplacé par une date calculée
-          (aujourd'hui + décalage). Le premier message peut optionnellement
-          être transformé en wiki.
+          {{date}} dans le titre et le corps est remplacé par la date de
+          l'événement que le sujet annonce. Le premier
+          message peut optionnellement être transformé en wiki.
+        invalid_days_in_advance: Les jours d'avance doivent être un nombre entier de jours, 0 ou plus.
     triggerables:
-      recurring_nth_weekday:
-        title: Mensuel, un jour de la semaine précis
-        description: Quand l'occurrence choisie du jour de la semaine (ex. le 3ème mardi) du mois est atteinte, l'automatisation est déclenchée
+      recurring_event:
+        title: Événement récurrent
+        description: Se déclenche avant chaque occurrence d'un événement récurrent (toutes les N semaines, ou par ex. le 3ème jeudi du mois), autant de jours avant que les jours d'avance du script
+        fifth_occurrence: La date de début est la 5ème occurrence de son jour de la semaine dans le mois, que la plupart des mois n'ont pas. Choisissez plutôt « Chaque mois, dernière occurrence du jour de la semaine ».
+        not_last_occurrence: La date de début n'est pas la dernière occurrence de son jour de la semaine dans le mois.
+        invalid_weeks_interval: Le nombre de semaines doit être un nombre entier, 1 ou plus.
         invalid_timezone: "« %{timezone} » n'est pas un fuseau horaire valide. Utilisez un nom IANA, ex. Europe/Paris."

@@ -6,10 +6,14 @@ en:
         description: Create a topic with a computed date placeholder and optional wiki support
         doc: >
           Creates a new topic as the system user. The {{date}} placeholder in
-          the title and body is replaced with a computed date (today + offset).
-          The first post can optionally be made into a wiki.
+          the title and body is replaced with the date of the event the topic
+          announces. The first post can optionally be made into a wiki.
+        invalid_days_in_advance: Days in advance must be a whole number of days, 0 or more.
     triggerables:
-      recurring_nth_weekday:
-        title: Monthly on a specific weekday
-        description: When the chosen occurrence of the weekday (eg. the 3rd Tuesday) in the month is reached the automation will be triggered
+      recurring_event:
+        title: Recurring event
+        description: Triggers before each occurrence of a recurring event (every N weeks, or eg. the 3rd Thursday of the month), as many days before as the script's days in advance
+        fifth_occurrence: The start date is the 5th occurrence of its weekday in its month, which most months don't have. Choose "Monthly, last occurrence of the weekday" instead.
+        not_last_occurrence: The start date is not the last occurrence of its weekday in its month.
+        invalid_weeks_interval: The number of weeks must be a whole number, 1 or more.
         invalid_timezone: "'%{timezone}' is not a valid time zone. Use an IANA name, eg. Europe/Paris."
