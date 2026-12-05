@@ -8,3 +8,7 @@ en:
           Creates a new topic as the system user. The {{date}} placeholder in
           the title and body is replaced with a computed date (today + offset).
           The first post can optionally be made into a wiki.
+    triggerables:
+      recurring_nth_weekday:
+        title: Monthly on a specific weekday
+        description: When the chosen occurrence of the weekday (eg. the 3rd Tuesday) in the month is reached the automation will be triggered

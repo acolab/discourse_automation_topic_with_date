@@ -20,3 +20,27 @@ en:
             date_format:
               label: Date format
               description: "strftime format string (default: %d/%m/%Y)"
+      triggerables:
+        recurring_nth_weekday:
+          fields:
+            start_date:
+              label: Start date
+              description: The automation won't trigger before this date. Its time of day is used as the trigger time.
+            ordinal:
+              label: Occurrence
+            weekday:
+              label: Day of week
+          ordinals:
+            first: First
+            second: Second
+            third: Third
+            fourth: Fourth
+            last: Last
+          weekdays:
+            monday: Monday
+            tuesday: Tuesday
+            wednesday: Wednesday
+            thursday: Thursday
+            friday: Friday
+            saturday: Saturday
+            sunday: Sunday

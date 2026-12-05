@@ -9,3 +9,7 @@ fr:
           {{date}} dans le titre et le corps est remplacé par une date calculée
           (aujourd'hui + décalage). Le premier message peut optionnellement
           être transformé en wiki.
+    triggerables:
+      recurring_nth_weekday:
+        title: Mensuel, un jour de la semaine précis
+        description: Quand l'occurrence choisie du jour de la semaine (ex. le 3ème mardi) du mois est atteinte, l'automatisation est déclenchée

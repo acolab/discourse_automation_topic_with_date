@@ -18,8 +18,9 @@ It creates a topic with a computed `{{date}}` placeholder and optional wiki supp
 
 ## Triggers
 
-- `recurring` -- for periodic topic creation
+- `recurring` -- for periodic topic creation (every N minutes/hours/days/weeks/months/years)
 - `point_in_time` -- for one-off scheduled creation
+- `recurring_nth_weekday` -- for monthly creation on a specific occurrence of a weekday (eg. "the 3rd Tuesday of every month"), which `recurring`'s monthly frequency cannot express since it only repeats on the same day-of-month as the start date
 
 ## Installation
 

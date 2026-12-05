@@ -20,3 +20,27 @@ fr:
             date_format:
               label: Format de date
               description: "Format strftime (par défaut : %d/%m/%Y)"
+      triggerables:
+        recurring_nth_weekday:
+          fields:
+            start_date:
+              label: Date de début
+              description: "L'automatisation ne se déclenche pas avant cette date. Son heure est utilisée comme heure de déclenchement."
+            ordinal:
+              label: Occurrence
+            weekday:
+              label: Jour de la semaine
+          ordinals:
+            first: Premier
+            second: Deuxième
+            third: Troisième
+            fourth: Quatrième
+            last: Dernier
+          weekdays:
+            monday: Lundi
+            tuesday: Mardi
+            wednesday: Mercredi
+            thursday: Jeudi
+            friday: Vendredi
+            saturday: Samedi
+            sunday: Dimanche

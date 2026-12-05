@@ -21,7 +21,7 @@ after_initialize do
 
     placeholder :date
 
-    triggerables %i[recurring point_in_time]
+    triggerables %i[recurring point_in_time recurring_nth_weekday]
 
     script do |context, fields, automation|
       date_offset = fields.dig("date_offset", "value") || "0"
@@ -62,5 +62,109 @@ after_initialize do
         new_post.revise(Discourse.system_user, wiki: true)
       end
     end
+  end
+
+  module DiscourseAutomationTopicWithDate
+    # Schedules automations on a recurring "Nth weekday of the month" basis
+    # (eg. the 3rd Tuesday), which discourse-automation's built-in "recurring"
+    # trigger cannot express since its monthly frequency only repeats on the
+    # same day-of-month as the start date.
+    module RecurringNthWeekday
+      ORDINALS = { "first" => 1, "second" => 2, "third" => 3, "fourth" => 4, "last" => -1 }
+      WEEKDAYS = {
+        "monday" => "MO",
+        "tuesday" => "TU",
+        "wednesday" => "WE",
+        "thursday" => "TH",
+        "friday" => "FR",
+        "saturday" => "SA",
+        "sunday" => "SU",
+      }
+
+      def self.setup_pending_automation(automation, fields, previous_fields)
+        start_date = fields.dig("start_date", "value")
+        ordinal = fields.dig("ordinal", "value")
+        weekday = fields.dig("weekday", "value")
+
+        if !start_date || !ordinal || !weekday
+          automation.pending_automations.destroy_all
+          return
+        end
+
+        previous_start_date = previous_fields&.dig("start_date", "value")
+        previous_ordinal = previous_fields&.dig("ordinal", "value")
+        previous_weekday = previous_fields&.dig("weekday", "value")
+
+        if previous_start_date != start_date || previous_ordinal != ordinal ||
+             previous_weekday != weekday
+          automation.pending_automations.destroy_all
+        elsif automation.pending_automations.present?
+          return
+        end
+
+        start_date = Time.parse(start_date)
+        now = Time.zone.now
+        byday = "#{ORDINALS.fetch(ordinal)}#{WEEKDAYS.fetch(weekday)}"
+
+        # The window must cover both `now` and `start_date` (whichever set of
+        # fields changed can put either one first) plus a couple of months, so
+        # it always contains an occurrence past `now`, however far `start_date`
+        # is from today.
+        window_end = [now, start_date].max + 2.months
+
+        next_trigger_date =
+          RRule::Rule
+            .new("FREQ=MONTHLY;BYDAY=#{byday}", dtstart: start_date)
+            .between(start_date, window_end)
+            .find { |date| date > now }
+
+        automation.pending_automations.create!(execute_at: next_trigger_date) if next_trigger_date
+      end
+    end
+  end
+
+  DiscourseAutomation::Triggerable.add(:recurring_nth_weekday) do
+    field :start_date, component: :date_time, required: true
+    field :ordinal,
+          component: :choices,
+          required: true,
+          extra: {
+            content:
+              %w[first second third fourth last].map do |id|
+                {
+                  id: id,
+                  name: "discourse_automation.triggerables.recurring_nth_weekday.ordinals.#{id}",
+                }
+              end,
+          }
+    field :weekday,
+          component: :choices,
+          required: true,
+          extra: {
+            content:
+              %w[monday tuesday wednesday thursday friday saturday sunday].map do |id|
+                {
+                  id: id,
+                  name: "discourse_automation.triggerables.recurring_nth_weekday.weekdays.#{id}",
+                }
+              end,
+          }
+
+    on_update do |automation, fields, previous_fields|
+      DiscourseAutomationTopicWithDate::RecurringNthWeekday.setup_pending_automation(
+        automation,
+        fields,
+        previous_fields,
+      )
+    end
+    on_call do |automation, fields, previous_fields|
+      DiscourseAutomationTopicWithDate::RecurringNthWeekday.setup_pending_automation(
+        automation,
+        fields,
+        previous_fields,
+      )
+    end
+
+    enable_manual_trigger
   end
 end
